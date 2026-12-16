@@ -218,8 +218,22 @@ export default function ShopHeader() {
 function Logo() {
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="sh-logo-text">CARPET DIEM</span>;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={LOGO_SRC} alt="Carpet Diem" className="sh-logo-img" onError={() => setFailed(true)} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={LOGO_SRC}
+      alt="Carpet Diem"
+      className="sh-logo-img"
+      onError={() => setFailed(true)}
+      style={{
+        display: "block",
+        height: "clamp(34px, 4vw, 48px)", // ← 34px on phones, up to 48px on computers
+        width: "auto",
+        maxWidth: "clamp(110px, 14vw, 200px)",
+        objectFit: "contain",
+      }}
+    />
+  );
 }
 
 function MobileGroup({
