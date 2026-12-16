@@ -17,11 +17,12 @@ const sans = Jost({
 });
 
 // Shown at the end of the 3D entry on the homepage.
-// It covers the screen and scrolls like a normal page:
-// hero → collections → products → about → gifting → bespoke → footer.
+// It covers the screen and scrolls like a normal page.
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function Shop(_props: Record<string, unknown>) {
+// Experience.tsx still passes the old props (like a function with an "id"),
+// so they're accepted here even though this page doesn't use them.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
+export default function Shop(_props: Record<string, any>) {
   return (
     <WishlistProvider>
       <div className={`shop-root home-overlay ${serif.variable} ${sans.variable}`}>
