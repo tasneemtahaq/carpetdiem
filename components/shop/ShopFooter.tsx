@@ -75,7 +75,7 @@ export default function ShopFooter() {
         </div>
 
         <div className="sf-bottom">
-          <p>© {new Date().getFullYear()} Carpet Diem. All rights reserved.</p>
+                    <p>© 2026 Carpet Diem. All rights reserved.</p>
           <div className="sf-social">
             <a href="#" aria-label="Instagram">Instagram</a>
             <a href="#" aria-label="Pinterest">Pinterest</a>

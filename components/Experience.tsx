@@ -156,13 +156,13 @@ export default function Experience() {
         onPullUp={() => {
           // scrolled up past the top of the shop: back to the end of the carpet's turn
           journey.target = journeyFromTurn(MAIN_END - 0.03);
-          setOpenId((id) => id ?? mainArtwork.id);
+          setOpenId((id: string | null) => id ?? mainArtwork.id);
           setShopOpen(false);
         }}
         onView360={(id: string) => {
           if (id !== mainArtwork.id) sideReturn.current = journeyFromZ(layout.galleryStartZ);
           journey.target = SPLIT;
-          setOpenId(id);
+          setOpenId((id: string | null) => id ?? mainArtwork.id);
           setShopOpen(false);
         }}
       />
