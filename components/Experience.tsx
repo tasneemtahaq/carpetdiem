@@ -159,7 +159,7 @@ export default function Experience() {
           setOpenId((id) => id ?? mainArtwork.id);
           setShopOpen(false);
         }}
-        onView360={(id) => {
+        onView360={(id: string) => {
           if (id !== mainArtwork.id) sideReturn.current = journeyFromZ(layout.galleryStartZ);
           journey.target = SPLIT;
           setOpenId(id);
