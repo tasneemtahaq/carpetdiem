@@ -3,24 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { COLLECTIONS, OCCASIONS, WHATSAPP_NUMBER } from "@/lib/shop-data";
+import { COLLECTIONS, OCCASIONS } from "@/lib/shop-data";
+import type { TKey } from "@/lib/i18n";
 import { useWishlist } from "./WishlistProvider";
+import { LanguageSwitch, useLanguage } from "./LanguageProvider";
 import { BagIcon, ChevronIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from "./Icons";
 
-// ⚠️ Put the logo file in the "public" folder and write its name here
-const LOGO_SRC = "images/logo.png";
+// ⚠️ The logo file is in public/images/logo.png — keep the "/" at the start
+const LOGO_SRC = "/images/logo.png";
 
-const SHOP_LINKS = [
-  { label: "All Artworks", href: "/shop" },
-  { label: "New Arrivals", href: "/shop?sort=newest" },
-  { label: "Best Rated", href: "/shop?sort=rating" },
-  { label: "Made to Order", href: "/shop?availability=made-to-order" },
-  { label: "Gifting", href: "/shop/gifting" },
+// every link here opens the products page (/shop/products) with the right filter
+const PRODUCTS_PAGE = "/shop/products";
+
+const SHOP_LINKS: { label: TKey; href: string }[] = [
+  { label: "nav.allArtworks", href: PRODUCTS_PAGE },
+  { label: "nav.newArrivals", href: `${PRODUCTS_PAGE}?sort=newest` },
+  { label: "nav.bestRated", href: `${PRODUCTS_PAGE}?sort=rating` },
+  { label: "nav.madeToOrder", href: `${PRODUCTS_PAGE}?availability=made-to-order` },
+  { label: "nav.gifting", href: "/shop/gifting" },
 ];
 
 export default function ShopHeader() {
   const router = useRouter();
   const { ids } = useWishlist();
+  const { t, collection, occasion } = useLanguage();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -63,7 +69,7 @@ export default function ShopHeader() {
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchOpen(false);
-    router.push(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
+    router.push(query.trim() ? `${PRODUCTS_PAGE}?q=${encodeURIComponent(query.trim())}` : PRODUCTS_PAGE);
   };
 
   const closeAll = () => {
@@ -71,20 +77,16 @@ export default function ShopHeader() {
     setMobileOpen(false);
   };
 
+  const shopLinks = SHOP_LINKS.map((l) => ({ label: t(l.label), href: l.href }));
+  const collectionLinks = COLLECTIONS.map((c) => ({ label: collection(c.slug), href: `${PRODUCTS_PAGE}?collection=${c.slug}` }));
+  const occasionLinks = OCCASIONS.map((o) => ({ label: occasion(o.slug), href: `${PRODUCTS_PAGE}?occasion=${o.slug}` }));
+
   return (
     <header className={`sh-header ${scrolled ? "is-scrolled" : ""}`}>
-      {/* ---------- Thin top bar ---------- */}
-      <div className="sh-topbar">
-        <Link href="/contact">Book an appointment</Link>
-        <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-          WhatsApp us
-        </a>
-      </div>
-
       {/* ---------- Main bar ---------- */}
       <div className="sh-bar">
         <div className="sh-bar-left">
-          <button className="sh-icon-btn sh-only-mobile" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
+          <button className="sh-icon-btn sh-only-mobile" aria-label={t("a11y.openMenu")} onClick={() => setMobileOpen(true)}>
             <MenuIcon />
           </button>
 
@@ -94,53 +96,23 @@ export default function ShopHeader() {
               onMouseEnter={() => setMegaOpen(true)}
               onMouseLeave={() => setMegaOpen(false)}
             >
-              <button
-                className="sh-nav-link"
-                aria-expanded={megaOpen}
-                onClick={() => setMegaOpen((v) => !v)}
-              >
-                Shop
+              <button className="sh-nav-link" aria-expanded={megaOpen} onClick={() => setMegaOpen((v) => !v)}>
+                {t("nav.shop")}
               </button>
 
               {/* ---------- Mega menu ---------- */}
               <div className={`sh-mega ${megaOpen ? "is-open" : ""}`}>
                 <div className="sh-mega-inner">
-                  <div className="sh-mega-col">
-                    <p className="sh-eyebrow">Shop</p>
-                    {SHOP_LINKS.map((l) => (
-                      <Link key={l.href} href={l.href} onClick={closeAll}>
-                        {l.label}
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="sh-mega-col">
-                    <p className="sh-eyebrow">Collections</p>
-                    {COLLECTIONS.map((c) => (
-                      <Link key={c.slug} href={`/shop?collection=${c.slug}`} onClick={closeAll}>
-                        {c.name}
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="sh-mega-col">
-                    <p className="sh-eyebrow">Contact</p>
-                    {OCCASIONS.map((o) => (
-                      <Link key={o.slug} href={`/shop/contact?occasion=${o.slug}`} onClick={closeAll}>
-                        {o.name}
-                      </Link>
-                    ))}
-                  </div>
-                  <Link href="/shop/gifting" className="sh-mega-feature" onClick={closeAll}>
-                    <div className="sh-mega-feature-img" style={{ backgroundImage: "url(/images/shop/gifting/hero.jpg)" }} />
-                    <p className="sh-eyebrow">New</p>
-                    <p className="sh-mega-feature-title">The Art of Gifting</p>
-                  </Link>
+                  <MegaColumn title={t("nav.shop")} links={shopLinks} onNavigate={closeAll} />
+                  <MegaColumn title={t("nav.collections")} links={collectionLinks} onNavigate={closeAll} />
+                  <MegaColumn title={t("nav.gifting")} links={occasionLinks} onNavigate={closeAll} />
                 </div>
               </div>
             </div>
 
-            <Link href="/shop/contact" className="sh-nav-link">Contact</Link>
-            <Link href="/bespoke" className="sh-nav-link">Bespoke</Link>
-            <Link href="/about" className="sh-nav-link">About</Link>
+            <Link href="/bespoke" className="sh-nav-link">{t("nav.bespoke")}</Link>
+            <Link href="/about" className="sh-nav-link">{t("nav.about")}</Link>
+            <Link href="/contact" className="sh-nav-link">{t("nav.contact")}</Link>
           </nav>
         </div>
 
@@ -149,35 +121,36 @@ export default function ShopHeader() {
         </Link>
 
         <div className="sh-bar-right">
-          <button className="sh-icon-btn" aria-label="Search" onClick={() => setSearchOpen(true)}>
+          <LanguageSwitch className="sh-hide-mobile" />
+          <button className="sh-icon-btn" aria-label={t("a11y.search")} onClick={() => setSearchOpen(true)}>
             <SearchIcon />
           </button>
           {/* account and cart pages come with the backend */}
-          <Link href="/account" className="sh-icon-btn sh-hide-mobile" aria-label="Account">
+          <Link href="/account" className="sh-icon-btn sh-hide-mobile" aria-label={t("a11y.account")}>
             <UserIcon />
           </Link>
-          <Link href="/shop?wishlist=1" className="sh-icon-btn" aria-label={`Wishlist, ${ids.length} items`}>
+          <Link href={`${PRODUCTS_PAGE}?wishlist=1`} className="sh-icon-btn" aria-label={`${t("a11y.wishlist")} (${ids.length})`}>
             <HeartIcon />
             {ids.length > 0 && <span className="sh-count">{ids.length}</span>}
           </Link>
-          <Link href="/cart" className="sh-icon-btn" aria-label="Cart, 0 items">
+          <Link href="/cart" className="sh-icon-btn" aria-label={t("a11y.cart")}>
             <BagIcon />
           </Link>
         </div>
       </div>
 
       {/* ---------- Search overlay ---------- */}
-      <div className={`sh-search ${searchOpen ? "is-open" : ""}`} role="dialog" aria-label="Search">
+      <div className={`sh-search ${searchOpen ? "is-open" : ""}`} role="dialog" aria-label={t("a11y.search")}>
         <form onSubmit={submitSearch} className="sh-search-form">
           <SearchIcon size={22} />
           <input
             ref={searchInput}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search artworks, collections…"
-            aria-label="Search"
+            placeholder={t("search.placeholder")}
+            aria-label={t("a11y.search")}
           />
-          <button type="button" className="sh-icon-btn" aria-label="Close search" onClick={() => setSearchOpen(false)}>
+          <button type="button" className="sh-icon-btn" aria-label={t("a11y.closeSearch")} onClick={() => setSearchOpen(false)}>
             <CloseIcon />
           </button>
         </form>
@@ -190,25 +163,20 @@ export default function ShopHeader() {
           <span className="sh-logo sh-logo-small">
             <Logo />
           </span>
-          <button className="sh-icon-btn" aria-label="Close menu" onClick={() => setMobileOpen(false)}>
+          <button className="sh-icon-btn" aria-label={t("a11y.closeMenu")} onClick={() => setMobileOpen(false)}>
             <CloseIcon />
           </button>
         </div>
-        <MobileGroup title="Shop" links={SHOP_LINKS} onNavigate={closeAll} />
-        <MobileGroup
-          title="Collections"
-          links={COLLECTIONS.map((c) => ({ label: c.name, href: `/shop?collection=${c.slug}` }))}
-          onNavigate={closeAll}
-        />
-        <MobileGroup
-          title="Gifting"
-          links={OCCASIONS.map((o) => ({ label: o.name, href: `/shop/gifting?occasion=${o.slug}` }))}
-          onNavigate={closeAll}
-        />
-        <Link href="/bespoke" className="sh-drawer-link" onClick={closeAll}>Bespoke</Link>
-        <Link href="/about" className="sh-drawer-link" onClick={closeAll}>About</Link>
-        <Link href="/contact" className="sh-drawer-link" onClick={closeAll}>Contact</Link>
-        <Link href="/account" className="sh-drawer-link" onClick={closeAll}>My account</Link>
+        <MobileGroup title={t("nav.shop")} links={shopLinks} onNavigate={closeAll} />
+        <MobileGroup title={t("nav.collections")} links={collectionLinks} onNavigate={closeAll} />
+        <MobileGroup title={t("nav.gifting")} links={occasionLinks} onNavigate={closeAll} />
+        <Link href="/bespoke" className="sh-drawer-link" onClick={closeAll}>{t("nav.bespoke")}</Link>
+        <Link href="/about" className="sh-drawer-link" onClick={closeAll}>{t("nav.about")}</Link>
+        <Link href="/contact" className="sh-drawer-link" onClick={closeAll}>{t("nav.contact")}</Link>
+        <Link href="/account" className="sh-drawer-link" onClick={closeAll}>{t("nav.account")}</Link>
+        <div className="sh-drawer-lang">
+          <LanguageSwitch />
+        </div>
       </aside>
     </header>
   );
@@ -236,15 +204,22 @@ function Logo() {
   );
 }
 
-function MobileGroup({
-  title,
-  links,
-  onNavigate,
-}: {
-  title: string;
-  links: { label: string; href: string }[];
-  onNavigate: () => void;
-}) {
+type NavLink = { label: string; href: string };
+
+function MegaColumn({ title, links, onNavigate }: { title: string; links: NavLink[]; onNavigate: () => void }) {
+  return (
+    <div className="sh-mega-col">
+      <p className="sh-eyebrow">{title}</p>
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} onClick={onNavigate}>
+          {l.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function MobileGroup({ title, links, onNavigate }: { title: string; links: NavLink[]; onNavigate: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="sh-drawer-group">

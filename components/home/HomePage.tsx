@@ -6,12 +6,13 @@ import { COLLECTIONS, PRODUCTS } from "@/lib/shop-data";
 import ShopHeader from "@/components/shop/ShopHeader";
 import ShopFooter from "@/components/shop/ShopFooter";
 import ProductCard from "@/components/shop/ProductCard";
+import { useLanguage } from "@/components/shop/LanguageProvider";
 import "./home.css";
 
 // ============================================================
 //  HOMEPAGE — "Centred magazine" layout
 //  title → new arrivals → gifting → 3 collections → about us → favourites
-//  ⚠️ Text marked "sample" must be replaced with the client's real content
+//  ⚠️ The words are in lib/i18n.ts (English and Arabic)
 // ============================================================
 
 const TOP_COLLECTIONS = COLLECTIONS.slice(0, 3);
@@ -23,6 +24,8 @@ const FAVOURITES = [...PRODUCTS]
   .slice(0, 4);
 
 export default function HomePage() {
+  const { t, collection, tagline } = useLanguage();
+
   return (
     <>
       <ShopHeader />
@@ -31,40 +34,40 @@ export default function HomePage() {
         {/* ---------- 1. Short title ---------- */}
         <section className="mg-intro">
           <p className="mg-eyebrow mg-rise" style={{ animationDelay: "0.1s" }}>
-            Handcrafted carpet art · UAE
+            {t("home.eyebrow")}
           </p>
           <h1 className="mg-title mg-rise" style={{ animationDelay: "0.25s" }}>
-            Seize <em>your</em> space
+            {t("home.title1")} <em>{t("home.title2")}</em> {t("home.title3")}
           </h1>
         </section>
 
         {/* ---------- 2. New arrivals ---------- */}
-        <ProductRow eyebrow="New arrivals" title="Latest artworks" products={NEW_ARRIVALS} first />
+        <ProductRow eyebrow={t("home.newArrivals")} title={t("home.latest")} products={NEW_ARRIVALS} button={t("home.viewAll")} first />
 
         {/* ---------- 3. Gifting ---------- */}
         <ProductRow
-          eyebrow="Gift-ready"
-          title="Gifting"
+          eyebrow={t("home.giftReady")}
+          title={t("home.gifting")}
           products={GIFTS}
           href="/shop/gifting"
-          button="View all gifts"
+          button={t("home.viewGifts")}
         />
 
         {/* ---------- 4. Three collections ---------- */}
         <section className="mg-section">
           <Reveal className="mg-head">
-            <p className="mg-eyebrow">Collections</p>
-            <h2 className="mg-h2">Find your piece</h2>
+            <p className="mg-eyebrow">{t("home.collections")}</p>
+            <h2 className="mg-h2">{t("home.findPiece")}</h2>
           </Reveal>
           <div className="mg-collections">
             {TOP_COLLECTIONS.map((c, i) => (
               <Reveal key={c.slug} delay={i * 110}>
-                <Link href={`/shop?collection=${c.slug}#all`} className="mg-col">
+                <Link href={`/shop/products?collection=${c.slug}`} className="mg-col">
                   <div className="mg-col-media">
                     <div className="mg-col-img" style={{ backgroundImage: `url(${c.image})` }} />
                   </div>
-                  <p className="mg-col-name">{c.name}</p>
-                  <p className="mg-col-tag">{c.tagline}</p>
+                  <p className="mg-col-name">{collection(c.slug)}</p>
+                  <p className="mg-col-tag">{tagline(c.slug)}</p>
                 </Link>
               </Reveal>
             ))}
@@ -74,27 +77,19 @@ export default function HomePage() {
         {/* ---------- 5. About us ---------- */}
         <section className="mg-about-wrap" id="about">
           <Reveal className="mg-about">
-            <p className="mg-eyebrow">About us</p>
-            <h2 className="mg-h2">Our story</h2>
-            <p className="mg-about-lead">
-              {/* sample text — replace with the client's real story */}
-              Carpet Diem was born from a simple belief: the pieces in your home should mean
-              something.
-            </p>
-            <p className="mg-about-text">
-              {/* sample text */}
-              We create handcrafted carpet artworks for homes and spaces across the UAE, blending
-              traditional craft with modern design. Every piece is made with care, to be lived with,
-              loved and passed on.
-            </p>
+            <p className="mg-eyebrow">{t("home.aboutUs")}</p>
+            <h2 className="mg-h2">{t("home.ourStory")}</h2>
+            {/* sample text — edit it in lib/i18n.ts (home.aboutLead and home.aboutText) */}
+            <p className="mg-about-lead">{t("home.aboutLead")}</p>
+            <p className="mg-about-text">{t("home.aboutText")}</p>
             <Link href="/about" className="mg-link">
-              Read more about us
+              {t("home.readMore")}
             </Link>
           </Reveal>
         </section>
 
         {/* ---------- 6. Customer favourites ---------- */}
-        <ProductRow eyebrow="Best rated" title="Customer favourites" products={FAVOURITES} last />
+        <ProductRow eyebrow={t("home.bestRated")} title={t("home.favourites")} products={FAVOURITES} button={t("home.viewAll")} last />
       </main>
 
       <ShopFooter />
@@ -107,8 +102,8 @@ function ProductRow({
   eyebrow,
   title,
   products,
-  href = "/shop",
-  button = "View all artworks",
+  href = "/shop/products",
+  button,
   first = false,
   last = false,
 }: {
@@ -116,7 +111,7 @@ function ProductRow({
   title: string;
   products: typeof PRODUCTS;
   href?: string;
-  button?: string;
+  button: string;
   first?: boolean;
   last?: boolean;
 }) {

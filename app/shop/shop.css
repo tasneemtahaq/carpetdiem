@@ -1541,3 +1541,215 @@
   border-color: var(--gold);
   color: var(--ivory) !important;
 }
+/* =====================================================================
+   PRODUCTS PAGE (/shop/products)
+   ===================================================================== */
+.shop-root .pl-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: clamp(28px, 4vw, 48px) var(--gutter) 0;
+}
+.shop-root .pl-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.05;
+}
+.shop-root .pl-text {
+  max-width: 46ch;
+  color: var(--muted);
+}
+.shop-root .pl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.shop-root .pl-chip {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.shop-root .pl-chip:hover {
+  border-color: var(--gold);
+  color: var(--taupe);
+}
+.shop-root .pl-chip.is-active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ivory) !important;
+}
+/* no empty heading above the filters on this page */
+.shop-root #products {
+  padding-top: clamp(28px, 4vw, 48px);
+}
+.shop-root #products .pb-head .sh-section-title:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  .shop-root .pl-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .shop-root .pl-chip {
+    flex-shrink: 0;
+  }
+}
+/* =====================================================================
+   SCROLLING — the shop pages scroll on their own, so the 3D homepage's
+   "no scrolling" setting can't block them
+   ===================================================================== */
+.shop-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+/* =====================================================================
+   LANGUAGE BUTTON (English / العربية)
+   ===================================================================== */
+.shop-root .sh-lang {
+  height: 32px;
+  padding: 0 12px;
+  margin-inline-end: 6px;
+  border: 1px solid var(--gold) !important;
+  color: var(--taupe) !important;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  transition: background 0.2s, color 0.2s;
+}
+.shop-root .sh-lang:hover {
+  background: var(--gold) !important;
+  color: var(--ivory) !important;
+}
+.shop-root .sh-lang:lang(ar) {
+  font-family: var(--sh-sans-ar), "Tajawal", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.shop-root .sh-drawer-lang {
+  padding-top: 20px;
+}
+
+/* =====================================================================
+   ARABIC — right-to-left layout and Arabic fonts
+   ===================================================================== */
+.shop-root[dir="rtl"] {
+  --serif: var(--sh-serif-ar), "Amiri", Georgia, serif;
+  --sans: var(--sh-sans-ar), "Tajawal", system-ui, sans-serif;
+  font-weight: 400;
+}
+/* Arabic letters join together, so no extra spacing between them */
+.shop-root[dir="rtl"] *,
+.shop-root[dir="rtl"] *::before,
+.shop-root[dir="rtl"] *::after {
+  letter-spacing: 0 !important;
+}
+/* the logo name stays in English letters */
+.shop-root[dir="rtl"] .sh-logo-text,
+.shop-root[dir="rtl"] .sf-logo {
+  font-family: var(--sh-serif), "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.3em !important;
+}
+/* Arabic has no italics */
+.shop-root[dir="rtl"] em {
+  font-style: normal;
+}
+/* slightly bigger small labels — Arabic reads smaller than English */
+.shop-root[dir="rtl"] .sh-eyebrow,
+.shop-root[dir="rtl"] .mg-eyebrow,
+.shop-root[dir="rtl"] .sh-nav-link,
+.shop-root[dir="rtl"] .pc-collection,
+.shop-root[dir="rtl"] .pc-badge,
+.shop-root[dir="rtl"] .crumbs {
+  font-size: 13px;
+}
+.shop-root[dir="rtl"] .sh-btn,
+.shop-root[dir="rtl"] .mg-link,
+.shop-root[dir="rtl"] .pl-chip {
+  font-size: 14px;
+}
+
+/* --- things that sit on one side flip to the other side --- */
+.shop-root[dir="rtl"] .sh-nav-link::after {
+  transform-origin: right;
+}
+.shop-root[dir="rtl"] .sh-mega-col a:hover {
+  padding-left: 0;
+  padding-right: 4px;
+}
+.shop-root[dir="rtl"] .sh-count {
+  right: auto;
+  left: 2px;
+}
+.shop-root[dir="rtl"] .sh-drawer {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+}
+.shop-root[dir="rtl"] .sh-drawer-right {
+  right: auto;
+  left: 0;
+  transform: translateX(-100%);
+}
+.shop-root[dir="rtl"] .sh-drawer.is-open {
+  transform: none;
+}
+.shop-root[dir="rtl"] .sh-drawer-link {
+  text-align: right;
+}
+.shop-root[dir="rtl"] .sh-drawer-sub {
+  padding: 12px 12px 16px 0;
+}
+.shop-root[dir="rtl"] .sh-chevron {
+  transform: scaleX(-1);
+}
+.shop-root[dir="rtl"] .sh-chevron.is-open {
+  transform: rotate(90deg);
+}
+.shop-root[dir="rtl"] .cc-arrow-prev svg {
+  transform: none;
+}
+.shop-root[dir="rtl"] .cc-arrow-next svg {
+  transform: rotate(180deg);
+}
+.shop-root[dir="rtl"] .pc-badge {
+  left: auto;
+  right: 12px;
+}
+.shop-root[dir="rtl"] .pc-heart {
+  right: auto;
+  left: 10px;
+}
+.shop-root[dir="rtl"] .pc-rating span {
+  margin-left: 0;
+  margin-right: 6px;
+}
+.shop-root[dir="rtl"] .pb-sort {
+  margin-left: 0;
+  margin-right: auto;
+}
+.shop-root[dir="rtl"] .pb-sidebar {
+  padding-right: 0;
+  padding-left: 4px;
+}
+.shop-root[dir="rtl"] .sf-whatsapp {
+  right: auto;
+  left: 20px;
+}
+/* email boxes stay left-to-right */
+.shop-root[dir="rtl"] input[type="email"] {
+  text-align: right;
+}
